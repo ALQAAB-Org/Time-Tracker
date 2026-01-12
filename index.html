@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Tracker</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <script src="./js/cdn.tailwindcss.com.js"></script>
+    <script src="./js/all.min.js"></script>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+    <meta name="theme-color" content="#3b82f6">
+</head>
+<body class="bg-gray-100 text-gray-800 transition-colors duration-300">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-10 dark:bg-gray-800">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <i class="fas fa-clock text-blue-500 text-2xl mr-3"></i>
+                    <h1 class="text-xl font-bold dark:text-white">Time Tracker</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Dark mode toggle - FIXED -->
+                    <button id="themeToggle" class="p-2 rounded-full bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:text-yellow-300 transition-colors">
+                        <i id="themeIcon" class="fas fa-moon"></i>
+                    </button>
+                    <!-- Total time for today -->
+                    <div class="hidden md:flex items-center bg-blue-50 dark:bg-gray-700 px-3 py-1 rounded-lg">
+                        <i class="fas fa-calendar-day text-blue-500 mr-2 dark:text-blue-400"></i>
+                        <span id="totalTimeToday" class="font-semibold dark:text-white">00:00:00</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Top Tab Navigation (Desktop) -->
+            <div class="mt-3 desktop-nav justify-center space-x-2">
+                <button class="tab-btn flex items-center py-2 px-3 text-sm text-gray-600 hover:text-blue-500 dark:text-gray-300 dark:hover:text-blue-400" data-tab="dashboard">
+                    <i class="fas fa-home mr-2"></i>
+                    Dashboard
+                </button>
+                <button class="tab-btn flex items-center py-2 px-3 text-sm text-gray-600 hover:text-blue-500 dark:text-gray-300 dark:hover:text-blue-400" data-tab="timer">
+                    <i class="fas fa-hourglass-half mr-2"></i>
+                    Timer
+                </button>
+                <button class="tab-btn flex items-center py-2 px-3 text-sm text-gray-600 hover:text-blue-500 dark:text-gray-300 dark:hover:text-blue-400" data-tab="stopwatch">
+                    <i class="fas fa-stopwatch mr-2"></i>
+                    Stopwatch
+                </button>
+                <button class="tab-btn flex items-center py-2 px-3 text-sm text-gray-600 hover:text-blue-500 dark:text-gray-300 dark:hover:text-blue-400" data-tab="goals">
+                    <i class="fas fa-bullseye mr-2"></i>
+                    Goals
+                </button>
+                <button class="tab-btn flex items-center py-2 px-3 text-sm text-gray-600 hover:text-blue-500 dark:text-gray-300 dark:hover:text-blue-400" data-tab="history">
+                    <i class="fas fa-history mr-2"></i>
+                    History
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Mobile Navigation Bottom Bar - ADDED -->
+    <div class="mobile-nav bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 z-20 py-2 px-4">
+        <div class="flex justify-between items-center">
+            <button class="tab-btn flex flex-col items-center py-1 px-2 text-xs text-gray-600 hover:text-blue-500 dark:text-gray-300 dark:hover:text-blue-400" data-tab="dashboard">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="tab-btn flex flex-col items-center py-1 px-2 text-xs text-gray-600 hover:text-blue-500 dark:text-gray-300 dark:hover:text-blue-400" data-tab="timer">
+                <i class="fas fa-hourglass-half text-lg mb-1"></i>
+                <span>Timer</span>
+            </button>
+            <button class="tab-btn flex flex-col items-center py-1 px-2 text-xs text-gray-600 hover:text-blue-500 dark:text-gray-300 dark:hover:text-blue-400" data-tab="stopwatch">
+                <i class="fas fa-stopwatch text-lg mb-1"></i>
+                <span>Stopwatch</span>
+            </button>
+            <button class="tab-btn flex flex-col items-center py-1 px-2 text-xs text-gray-600 hover:text-blue-500 dark:text-gray-300 dark:hover:text-blue-400" data-tab="goals">
+                <i class="fas fa-bullseye text-lg mb-1"></i>
+                <span>Goals</span>
+            </button>
+            <button class="tab-btn flex flex-col items-center py-1 px-2 text-xs text-gray-600 hover:text-blue-500 dark:text-gray-300 dark:hover:text-blue-400" data-tab="history">
+                <i class="fas fa-history text-lg mb-1"></i>
+                <span>History</span>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Main Container - Adjusted padding for mobile nav -->
+    <div class="container mx-auto px-4 py-6 pb-20 sm:pb-6">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="tab-content active mb-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Hero Section -->
+                <div class="section-card bg-white rounded-xl shadow-lg p-6 dark:bg-gray-800">
+                    <h2 class="text-2xl font-bold mb-4 dark:text-white">Dashboard</h2>
+                    
+                    <!-- Current Time & Date -->
+                    <div class="mb-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4">
+                            <div class="mb-4 sm:mb-0">
+                                <div class="text-4xl md:text-5xl font-bold dark:text-white" id="currentTime">--:--:--</div>
+                                <div class="text-lg text-gray-600 dark:text-gray-300" id="currentDate">Loading...</div>
+                            </div>
+                            <div class="bg-blue-50 dark:bg-gray-700 px-4 py-3 rounded-lg">
+                                <div class="text-sm text-gray-600 dark:text-gray-300">Total Time Today</div>
+                                <div class="text-2xl font-bold text-blue-600 dark:text-blue-400" id="dashboardTotalTime">00:00:00</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Active Session Status -->
+                    <div class="mb-6 p-4 border border-blue-200 rounded-lg bg-blue-50 dark:bg-gray-700 dark:border-gray-600" id="activeSessionStatus">
+                        <div class="flex items-center">
+                            <i class="fas fa-play-circle text-blue-500 text-xl mr-3"></i>
+                            <div>
+                                <div class="font-semibold dark:text-white">No active session</div>
+                                <div class="text-sm text-gray-600 dark:text-gray-300">Start a timer or stopwatch to begin tracking</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Start Buttons -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold mb-3 dark:text-white">Quick Start</h3>
+                        <div class="grid grid-cols-3 gap-3 timer-buttons">
+                            <button class="quick-start-btn bg-blue-100 hover:bg-blue-200 text-blue-700 font-semibold py-3 rounded-lg transition duration-300 dark:bg-blue-900 dark:text-blue-200 dark:hover:bg-blue-800" data-minutes="5">
+                                <div class="text-xl">5 min</div>
+                                <div class="text-sm">Focus Session</div>
+                            </button>
+                            <button class="quick-start-btn bg-green-100 hover:bg-green-200 text-green-700 font-semibold py-3 rounded-lg transition duration-300 dark:bg-green-900 dark:text-green-200 dark:hover:bg-green-800" data-minutes="10">
+                                <div class="text-xl">10 min</div>
+                                <div class="text-sm">Short Break</div>
+                            </button>
+                            <button class="quick-start-btn bg-purple-100 hover:bg-purple-200 text-purple-700 font-semibold py-3 rounded-lg transition duration-300 dark:bg-purple-900 dark:text-purple-200 dark:hover:bg-purple-800" data-minutes="25">
+                                <div class="text-xl">25 min</div>
+                                <div class="text-sm">Pomodoro</div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Today's Goals Progress -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-3 dark:text-white">Today's Goals Progress</h3>
+                        <div id="goalsProgressContainer">
+                            <!-- Goals will be dynamically added here -->
+                            <div class="text-center py-4 text-gray-500 dark:text-gray-400" id="noGoalsMessage">
+                                <i class="fas fa-bullseye text-2xl mb-2"></i>
+                                <div>No goals set for today</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Sessions & Stats -->
+                <div class="section-card bg-white rounded-xl shadow-lg p-6 dark:bg-gray-800">
+                    <h2 class="text-2xl font-bold mb-4 dark:text-white">Recent Sessions</h2>
+                    
+                    <!-- Stats Summary -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400" id="todaySessions">0</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-300">Today</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-green-600 dark:text-green-400" id="weekSessions">0</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-300">This Week</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400" id="completedGoals">0</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-300">Goals Done</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-red-600 dark:text-red-400" id="incompleteGoals">0</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-300">Goals Missed</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Sessions List -->
+                    <div class="mb-4">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-semibold dark:text-white">Recent Activity</h3>
+                            <button id="viewAllHistory" class="text-blue-500 hover:text-blue-700 text-sm dark:text-blue-400">View All</button>
+                        </div>
+                        <div class="overflow-y-auto max-h-64">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b border-gray-200 dark:border-gray-700">
+                                        <th class="py-2 text-left text-gray-600 dark:text-gray-300">Time</th>
+                                        <th class="py-2 text-left text-gray-600 dark:text-gray-300">Duration</th>
+                                        <th class="py-2 text-left text-gray-600 dark:text-gray-300">Type</th>
+                                        <th class="py-2 text-left text-gray-600 dark:text-gray-300">Goal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentSessionsTable">
+                                    <!-- Sessions will be dynamically added here -->
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-gray-500 dark:text-gray-400">
+                                            No sessions recorded yet
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Countdown Timer Section -->
+        <section id="timer" class="tab-content mb-8">
+            <div class="section-card bg-white rounded-xl shadow-lg p-6 dark:bg-gray-800">
+                <h2 class="text-2xl font-bold mb-6 dark:text-white">Countdown Timer</h2>
+                
+                <!-- Timer Display -->
+                <div class="flex flex-col items-center justify-center mb-8">
+                    <div class="relative w-64 h-64 mb-6">
+                        <!-- Progress Ring -->
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e7eb" stroke-width="8" class="dark:stroke-gray-700"/>
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#3b82f6" stroke-width="8" stroke-linecap="round" 
+                                    stroke-dasharray="283" stroke-dashoffset="283" class="progress-ring"/>
+                        </svg>
+                        <!-- Timer Digits -->
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-5xl md:text-6xl font-bold dark:text-white" id="timerDisplay">25:00</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timer Controls -->
+                    <div class="flex space-x-4 mb-8 flex-wrap justify-center">
+                        <button id="timerStart" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-300">
+                            <i class="fas fa-play mr-2"></i>Start
+                        </button>
+                        <button id="timerPause" class="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-300" disabled>
+                            <i class="fas fa-pause mr-2"></i>Pause
+                        </button>
+                        <button id="timerReset" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-300">
+                            <i class="fas fa-redo mr-2"></i>Reset
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Timer Configuration -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Time Setter -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 dark:text-white">Set Timer Duration</h3>
+                        <div class="flex items-center justify-center space-x-4 mb-6">
+                            <div class="text-center">
+                                <div class="text-sm text-gray-600 dark:text-gray-300 mb-1">Minutes</div>
+                                <div class="flex items-center">
+                                    <button class="timer-adjust-btn bg-gray-200 hover:bg-gray-300 w-10 h-10 rounded-l-lg dark:bg-gray-700 dark:hover:bg-gray-600" data-field="minutes" data-change="-1">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <input type="number" id="timerMinutes" min="0" max="60" value="25" class="w-16 text-center text-2xl font-bold border-y border-gray-300 py-2 dark:bg-gray-800 dark:border-gray-700 dark:text-white">
+                                    <button class="timer-adjust-btn bg-gray-200 hover:bg-gray-300 w-10 h-10 rounded-r-lg dark:bg-gray-700 dark:hover:bg-gray-600" data-field="minutes" data-change="1">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="text-2xl font-bold dark:text-white">:</div>
+                            <div class="text-center">
+                                <div class="text-sm text-gray-600 dark:text-gray-300 mb-1">Seconds</div>
+                                <div class="flex items-center">
+                                    <button class="timer-adjust-btn bg-gray-200 hover:bg-gray-300 w-10 h-10 rounded-l-lg dark:bg-gray-700 dark:hover:bg-gray-600" data-field="seconds" data-change="-5">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <input type="number" id="timerSeconds" min="0" max="59" value="0" class="w-16 text-center text-2xl font-bold border-y border-gray-300 py-2 dark:bg-gray-800 dark:border-gray-700 dark:text-white">
+                                    <button class="timer-adjust-btn bg-gray-200 hover:bg-gray-300 w-10 h-10 rounded-r-lg dark:bg-gray-700 dark:hover:bg-gray-600" data-field="seconds" data-change="5">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Preset Buttons -->
+                        <div class="mb-6">
+                            <div class="text-sm text-gray-600 dark:text-gray-300 mb-2">Quick Presets</div>
+                            <div class="flex flex-wrap gap-2">
+                                <button class="timer-preset-btn bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium py-2 px-4 rounded-lg transition duration-300 dark:bg-blue-900 dark:text-blue-200 dark:hover:bg-blue-800" data-minutes="5">5 min</button>
+                                <button class="timer-preset-btn bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium py-2 px-4 rounded-lg transition duration-300 dark:bg-blue-900 dark:text-blue-200 dark:hover:bg-blue-800" data-minutes="10">10 min</button>
+                                <button class="timer-preset-btn bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium py-2 px-4 rounded-lg transition duration-300 dark:bg-blue-900 dark:text-blue-200 dark:hover:bg-blue-800" data-minutes="15">15 min</button>
+                                <button class="timer-preset-btn bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium py-2 px-4 rounded-lg transition duration-300 dark:bg-blue-900 dark:text-blue-200 dark:hover:bg-blue-800" data-minutes="25">25 min</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Goal Selection & Timer Info -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 dark:text-white">Link to Goal</h3>
+                        <div class="mb-6">
+                            <select id="timerGoalSelect" class="w-full p-3 border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white">
+                                <option value="">No Goal (General Tracking)</option>
+                                <!-- Goals will be dynamically added -->
+                            </select>
+                        </div>
+                        
+                        <!-- Timer Status -->
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                            <h4 class="font-semibold mb-2 dark:text-white">Timer Status</h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600 dark:text-gray-300">State:</span>
+                                    <span id="timerState" class="font-medium dark:text-white">Ready</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600 dark:text-gray-300">Ends at:</span>
+                                    <span id="timerEndTime" class="font-medium dark:text-white">--:--:--</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600 dark:text-gray-300">Linked Goal:</span>
+                                    <span id="timerLinkedGoal" class="font-medium dark:text-white">None</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Stopwatch Section -->
+        <section id="stopwatch" class="tab-content mb-8">
+            <div class="section-card bg-white rounded-xl shadow-lg p-6 dark:bg-gray-800">
+                <h2 class="text-2xl font-bold mb-6 dark:text-white">Stopwatch</h2>
+                
+                <!-- Stopwatch Display -->
+                <div class="flex flex-col items-center justify-center mb-8">
+                    <div class="text-6xl md:text-7xl font-bold mb-6 dark:text-white" id="stopwatchDisplay">00:00:00</div>
+                    
+                    <!-- Stopwatch Controls -->
+                    <div class="flex flex-wrap justify-center gap-4 mb-8">
+                        <button id="stopwatchStart" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-300">
+                            <i class="fas fa-play mr-2"></i>Start
+                        </button>
+                        <button id="stopwatchPause" class="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-300" disabled>
+                            <i class="fas fa-pause mr-2"></i>Pause
+                        </button>
+                        <button id="stopwatchLap" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-300" disabled>
+                            <i class="fas fa-flag mr-2"></i>Lap
+                        </button>
+                        <button id="stopwatchStop" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-300" disabled>
+                            <i class="fas fa-stop mr-2"></i>Stop
+                        </button>
+                        <button id="stopwatchReset" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-300">
+                            <i class="fas fa-redo mr-2"></i>Reset
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Laps Table -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 dark:text-white">Laps</h3>
+                        <div class="overflow-y-auto max-h-64 border border-gray-200 rounded-lg dark:border-gray-700">
+                            <table class="w-full text-sm">
+                                <thead class="bg-gray-50 dark:bg-gray-700">
+                                    <tr>
+                                        <th class="py-2 px-3 text-left text-gray-600 dark:text-gray-300">#</th>
+                                        <th class="py-2 px-3 text-left text-gray-600 dark:text-gray-300">Lap Time</th>
+                                        <th class="py-2 px-3 text-left text-gray-600 dark:text-gray-300">Total Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lapsTable">
+                                    <!-- Laps will be dynamically added here -->
+                                    <tr>
+                                        <td colspan="3" class="text-center py-4 text-gray-500 dark:text-gray-400">
+                                            No laps recorded yet
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Stopwatch Configuration -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 dark:text-white">Save Session</h3>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2 dark:text-white">Link to Goal (Optional)</label>
+                            <select id="stopwatchGoalSelect" class="w-full p-3 border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white">
+                                <option value="">No Goal (General Tracking)</option>
+                                <!-- Goals will be dynamically added -->
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2 dark:text-white">Session Notes (Optional)</label>
+                            <textarea id="stopwatchNotes" class="w-full p-3 border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white" rows="3" placeholder="Add notes about this session..."></textarea>
+                        </div>
+                        <button id="saveStopwatchSession" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-300" disabled>
+                            <i class="fas fa-save mr-2"></i>Save Session
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Goals Section -->
+        <section id="goals" class="tab-content mb-8">
+            <div class="section-card bg-white rounded-xl shadow-lg p-6 dark:bg-gray-800">
+                <h2 class="text-2xl font-bold mb-6 dark:text-white">Daily Time Goals</h2>
+                
+                <!-- Add Goal Form -->
+                <div class="mb-8 p-4 border border-gray-200 rounded-lg dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4 dark:text-white">Create New Goal</h3>
+                    <form id="addGoalForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 dark:text-white">Goal Name</label>
+                            <input type="text" id="goalName" class="w-full p-3 border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white" placeholder="e.g., Reading, Exercise, Work" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 dark:text-white">Daily Target (minutes)</label>
+                            <input type="number" id="goalTarget" min="1" max="1440" class="w-full p-3 border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white" placeholder="e.g., 60" required>
+                        </div>
+                        <div class="md:col-span-2">
+                            <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-300">
+                                <i class="fas fa-plus mr-2"></i>Add Goal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Goals List -->
+                <h3 class="text-lg font-semibold mb-4 dark:text-white">Your Goals</h3>
+                <div id="goalsList" class="space-y-4">
+                    <!-- Goals will be dynamically added here -->
+                    <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-bullseye text-3xl mb-3"></i>
+                        <div>No goals created yet. Add your first goal above!</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- History Section - FIXED for dark mode -->
+        <section id="history" class="tab-content mb-8">
+            <div class="section-card bg-white rounded-xl shadow-lg p-6 dark:bg-gray-800">
+                <h2 class="text-2xl font-bold mb-6 dark:text-white">History & Sessions</h2>
+                
+                <!-- Filters -->
+                <div class="mb-6 p-4 border border-gray-200 rounded-lg dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4 dark:text-white">Filter Sessions</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 dark:text-white">Date Range</label>
+                            <select id="dateFilter" class="w-full p-3 border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white">
+                                <option value="today">Today</option>
+                                <option value="yesterday">Yesterday</option>
+                                <option value="thisWeek">This Week</option>
+                                <option value="lastWeek">Last Week</option>
+                                <option value="thisMonth">This Month</option>
+                                <option value="all">All Time</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 dark:text-white">Session Type</label>
+                            <select id="typeFilter" class="w-full p-3 border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white">
+                                <option value="all">All Types</option>
+                                <option value="timer">Timer</option>
+                                <option value="stopwatch">Stopwatch</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 dark:text-white">Goal</label>
+                            <select id="goalFilter" class="w-full p-3 border border-gray-300 rounded-lg dark:bg-gray-800 dark:border-gray-700 dark:text-white">
+                                <option value="all">All Goals</option>
+                                <option value="none">No Goal</option>
+                                <!-- Goals will be dynamically added -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- History Table - FIXED text colors -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th class="py-3 px-4 text-left text-gray-600 dark:text-gray-300">Date</th>
+                                <th class="py-3 px-4 text-left text-gray-600 dark:text-gray-300">Start Time</th>
+                                <th class="py-3 px-4 text-left text-gray-600 dark:text-gray-300">End Time</th>
+                                <th class="py-3 px-4 text-left text-gray-600 dark:text-gray-300">Duration</th>
+                                <th class="py-3 px-4 text-left text-gray-600 dark:text-gray-300">Type</th>
+                                <th class="py-3 px-4 text-left text-gray-600 dark:text-gray-300">Goal</th>
+                                <th class="py-3 px-4 text-left text-gray-600 dark:text-gray-300">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable">
+                            <!-- Sessions will be dynamically added here -->
+                            <tr>
+                                <td colspan="7" class="text-center py-8 text-gray-500 dark:text-gray-400">
+                                    No sessions recorded yet
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Summary Stats -->
+                <div class="mt-8 p-4 border border-gray-200 rounded-lg dark:border-gray-700">
+                    <h3 class="text-lg font-semibold mb-4 dark:text-white">Summary</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400" id="filteredSessions">0</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-300">Sessions</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-green-600 dark:text-green-400" id="filteredTotalTime">00:00:00</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-300">Total Time</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-purple-600 dark:text-purple-400" id="filteredAvgTime">00:00:00</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-300">Avg. Session</div>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                            <button id="clearAllHistory" class="text-red-500 hover:text-red-700 font-medium dark:text-red-400">Clear All History</button>
+                            <div class="text-sm text-gray-600 dark:text-gray-300 mt-1">Delete all records</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Notification Toast -->
+    <div id="notificationToast" class="fixed top-4 right-4 bg-green-500 text-white p-4 rounded-lg shadow-lg z-50 transition-transform duration-300 transform translate-x-full">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span id="notificationMessage">Session saved successfully!</span>
+        </div>
+    </div>
+    
+    <!-- Timer Completion Modal -->
+    <div id="timerCompleteModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-40 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-8 max-w-md w-full mx-4">
+            <div class="text-center">
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 dark:bg-green-900">
+                    <i class="fas fa-check text-3xl text-green-600 dark:text-green-400"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2 dark:text-white">Timer Complete!</h3>
+                <p class="text-gray-600 mb-6 dark:text-gray-300" id="timerCompleteMessage">Your 25-minute timer has finished.</p>
+                <button id="closeTimerModal" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg transition duration-300">
+                    Continue
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-40 hidden">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-8 max-w-md w-full mx-4">
+            <div class="text-center">
+                <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6 dark:bg-red-900">
+                    <i class="fas fa-exclamation-triangle text-3xl text-red-600 dark:text-red-400"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2 dark:text-white" id="confirmModalTitle">Confirm Action</h3>
+                <p class="text-gray-600 mb-6 dark:text-gray-300" id="confirmModalMessage">Are you sure you want to proceed?</p>
+                <div class="flex space-x-4">
+                    <button id="confirmModalCancel" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-3 px-8 rounded-lg transition duration-300 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-white">
+                        Cancel
+                    </button>
+                    <button id="confirmModalConfirm" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-8 rounded-lg transition duration-300">
+                        Confirm
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+<footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-8">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Version and Copyright Info -->
+        <div class="text-center mb-6">
+            <div class="text-gray-600 dark:text-gray-300 font-medium mb-2">
+                Time Tracker v1.0 (Jan 11, 2026)
+            </div>
+            <div class="text-gray-500 dark:text-gray-400 text-sm">
+                © 2025 ALQAAB Org. Developed by ALQAAB Web Studio | Shahbaz Ali
+            </div>
+        </div>
+        
+        <!-- Links Container -->
+        <div class="flex flex-wrap justify-center gap-4 md:gap-6 mb-6">
+            <!-- Maps Link -->
+            <a href="https://maps.app.goo.gl/VRAW4Poyuh58bCPw5" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="flex items-center text-gray-600 dark:text-gray-300 hover:text-blue-500 dark:hover:text-blue-400 transition-colors duration-300">
+                <i class="fas fa-map-marker-alt mr-2"></i>
+                <span>Maps</span>
+            </a>
+            
+            <!-- LinkedIn Link -->
+            <a href="https://www.linkedin.com/in/alqaaborg" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="flex items-center text-gray-600 dark:text-gray-300 hover:text-blue-500 dark:hover:text-blue-400 transition-colors duration-300">
+                <i class="fab fa-linkedin mr-2"></i>
+                <span>LinkedIn</span>
+            </a>
+            
+            <!-- GitHub Org Link -->
+            <a href="https://github.com/ALQAAB-Org" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="flex items-center text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition-colors duration-300">
+                <i class="fab fa-github mr-2"></i>
+                <span>GitHub</span>
+            </a>
+                      
+            <!-- WhatsApp 2 Link -->
+            <a href="https://wa.me/923261182021" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="flex items-center text-gray-600 dark:text-gray-300 hover:text-green-500 dark:hover:text-green-400 transition-colors duration-300">
+                <i class="fab fa-whatsapp mr-2"></i>
+                <span>WhatsApp</span>
+            </a>
+            
+            <!-- Facebook Link -->
+            <a href="https://www.facebook.com/alqaab.org" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="flex items-center text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-300">
+                <i class="fab fa-facebook mr-2"></i>
+                <span>Facebook</span>
+            </a>
+            
+            <!-- YouTube Link -->
+            <a href="https://www.youtube.com/@ALQAAB_YT_Studio" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="flex items-center text-gray-600 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 transition-colors duration-300">
+                <i class="fab fa-youtube mr-2"></i>
+                <span>YouTube</span>
+            </a>
+            
+            <!-- Twitter/X Link -->
+            <a href="https://x.com/ALQAAB_Deals" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="flex items-center text-gray-600 dark:text-gray-300 hover:text-blue-400 dark:hover:text-blue-300 transition-colors duration-300">
+                <i class="fab fa-twitter mr-2"></i>
+                <span>Twitter/X</span>
+            </a>
+        </div>
+    </div>
+</footer>
+
+    <script src="./sw.js"></script>
+    <script src="./js/script.js"></script>
+
+     <!-- Service Worker Registration -->
+    <script>
+        // Register service worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').then(registration => {
+                    console.log('ServiceWorker registered with scope:', registration.scope);
+                }).catch(error => {
+                    console.log('ServiceWorker registration failed:', error);
+                });
+            });
+        }
+    </script>
+
+</body>
+</html>

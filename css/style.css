@@ -1,0 +1,287 @@
+/* Theme variables and stronger dark-mode overrides to ensure readable text */
+        :root {
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        .dark {
+            --bg: #0b1220; /* page background */
+            --card: #0f1724; /* card / panel background */
+            --text: #e5e7eb; /* main text */
+            --muted: #9ca3af; /* secondary text */
+            --border: #1f2937; /* borders */
+        }
+
+        /* Apply variables to common elements to improve contrast in dark mode */
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        /* Ensure panels and card backgrounds use the card color in dark mode */
+        .section-card,
+        .bg-white {
+            background-color: var(--card) !important;
+            color: var(--text) !important;
+        }
+
+        /* Force common Tailwind text utility classes to a readable dark-mode color */
+        .dark .text-gray-800,
+        .dark .text-gray-600,
+        .dark .text-gray-500,
+        .dark .text-gray-400,
+        .dark .text-gray-300 {
+            color: var(--muted) !important;
+        }
+
+        /* Background utilities that need stronger overrides */
+        .dark .bg-gray-50,
+        .dark .bg-blue-50,
+        .dark .bg-white {
+            background-color: var(--card) !important;
+        }
+
+        /* Borders and inputs */
+        .dark .border-gray-200,
+        .dark .border-gray-300 {
+            border-color: var(--border) !important;
+        }
+
+        input,
+        textarea,
+        select {
+            background-color: var(--card);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: var(--muted) !important;
+            opacity: 1;
+        }
+
+        /* Ensure timer +/- buttons and their icons are visible in dark mode */
+        .timer-adjust-btn {
+            color: var(--text) !important;
+            border-color: var(--border) !important;
+            background-color: transparent !important;
+        }
+
+        .timer-adjust-btn i {
+            color: var(--text) !important;
+            font-size: 1rem;
+        }
+
+        .dark .timer-adjust-btn {
+            background-color: rgba(255,255,255,0.05) !important;
+        }
+
+        .dark .timer-adjust-btn:hover {
+            background-color: rgba(255,255,255,0.1) !important;
+        }
+
+        /* Table text contrast - FIXED */
+        table th,
+        table td {
+            color: var(--text) !important;
+        }
+
+        /* Make notification toast text readable in dark mode */
+        .dark #notificationToast {
+            background-color: #064e3b !important;
+            color: #e6fffa !important;
+        }
+
+        /* Custom CSS for animations and transitions */
+        .timer-digit {
+            transition: all 0.3s ease;
+        }
+        
+        .progress-ring {
+            transition: stroke-dashoffset 0.5s;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Active tab visual state for both desktop and mobile */
+        .tab-btn.active {
+            color: #2563eb !important; /* text-blue-600 */
+        }
+
+        .mobile-nav .tab-btn.active {
+            background-color: rgba(37,99,235,0.08) !important; /* subtle blue bg */
+            border-radius: 0.5rem !important;
+            color: #1e40af !important; /* darker blue for mobile */
+        }
+        
+        /* Dark mode styles - IMPROVED */
+        .dark .bg-gray-100 {
+            background-color: var(--bg) !important;
+        }
+        
+        .dark .text-gray-800 {
+            color: var(--text) !important;
+        }
+        
+        .dark .bg-white {
+            background-color: var(--card) !important;
+        }
+        
+        .dark .border-gray-200 {
+            border-color: var(--border) !important;
+        }
+
+        /* Theme toggle button - FIXED for dark mode */
+        #themeToggle {
+            transition: all 0.3s ease;
+        }
+
+        .dark #themeToggle {
+            background-color: #374151 !important;
+            color: #fbbf24 !important;
+            border: 1px solid #4b5563;
+        }
+
+        .dark #themeToggle:hover {
+            background-color: #4b5563 !important;
+        }
+
+        /* History section specific fixes */
+        .dark #historyTable tr {
+            border-color: var(--border) !important;
+        }
+
+        .dark #historyTable tr:hover {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+        }
+
+        /* Button hover states in dark mode */
+        .dark button:not(.timer-adjust-btn):hover {
+            opacity: 0.9;
+        }
+
+        /* Mobile-first responsive adjustments - IMPROVED */
+        @media (max-width: 640px) {
+            .timer-buttons button {
+                padding: 0.75rem 0.5rem !important;
+                font-size: 0.875rem !important;
+            }
+            
+            .section-card {
+                margin-bottom: 1rem !important;
+                padding: 1rem !important;
+            }
+            
+            /* Show mobile navigation */
+            .mobile-nav {
+                display: flex !important;
+            }
+            
+            /* Hide desktop navigation on mobile */
+            .desktop-nav {
+                display: none !important;
+            }
+            
+            /* Adjust font sizes for mobile */
+            .text-4xl {
+                font-size: 2rem !important;
+            }
+            
+            .text-5xl {
+                font-size: 2.5rem !important;
+            }
+            
+            .text-6xl {
+                font-size: 3rem !important;
+            }
+            
+            .text-7xl {
+                font-size: 3.5rem !important;
+            }
+            
+            /* Stack grid columns on mobile */
+            .grid-cols-2,
+            .grid-cols-3,
+            .grid-cols-4 {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+            }
+            
+            /* Adjust table for mobile */
+            .overflow-x-auto {
+                font-size: 0.875rem !important;
+            }
+            
+            table th, table td {
+                padding: 0.5rem !important;
+            }
+            
+            /* Adjust timer display size */
+            #timerDisplay {
+                font-size: 2.5rem !important;
+            }
+            
+            #stopwatchDisplay {
+                font-size: 2.5rem !important;
+            }
+
+            /* Place the mobile nav in normal flow (top) instead of fixed bottom */
+            nav.sticky {
+                position: static !important;
+            }
+
+            .mobile-nav {
+                position: static !important;
+                bottom: auto !important;
+                left: auto !important;
+                right: auto !important;
+                box-shadow: none !important;
+                border-top: 1px solid var(--border) !important;
+                padding: 0.5rem 1rem !important;
+                margin-top: 0.5rem !important;
+            }
+
+            /* Reduce bottom padding added for fixed mobile nav */
+            .container {
+                padding-bottom: 1.5rem !important;
+            }
+        }
+        
+        @media (min-width: 641px) {
+            .mobile-nav {
+                display: none !important;
+            }
+            
+            .desktop-nav {
+                display: flex !important;
+            }
+        }
